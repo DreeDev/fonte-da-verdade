@@ -98,7 +98,9 @@ function criarCardComunicado(comunicado, duvidas = []) {
     card.style.animationDelay = `${Math.random() * 0.2}s`;
 
     const usuarioLogado = getUsuario();
-    const temDuvidaPendente = duvidas.some(d => d.status === 'pendente');
+    const temDuvidaPendente = duvidas.some(
+        d => d.status === 'pendente' && usuarioLogado && d.usuario_id === usuarioLogado.id
+    );
 
     // Dúvidas públicas / respondidas para exibir no feed
     const duvidaHTML = duvidas.length > 0
