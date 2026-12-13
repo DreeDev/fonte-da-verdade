@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Feed Mobile - Fonte da Verdade</title>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <style>
+        body { background: #0a0a0f; color: #f1f5f9; padding-bottom: 24px; }
+        .m-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(15,15,25,0.95); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); }
+        .m-user { font-size: 0.88rem; font-weight: 600; color: #f8fafc; }
+        .m-setor { font-size: 0.72rem; color: #94a3b8; }
+        .m-feed { padding: 14px; display: flex; flex-direction: column; gap: 12px; max-width: 540px; margin: 0 auto; }
+        .comunicado-card { padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
+        .comunicado-actions { display: flex; flex-direction: row; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); }
+        .comunicado-actions .btn { flex: 1; padding: 9px 10px; font-size: 0.8rem; font-weight: 600; min-height: 38px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+    </style>
+</head>
+<body>
+    <header class="m-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <div id="colab-avatar" style="width:32px;height:32px;border-radius:50%;background:rgba(99,102,241,0.25);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;color:#c7d2fe;">?</div>
+            <div>
+                <div class="m-user" id="header-nome">Colaborador</div>
+                <div class="m-setor" id="header-setor">Setor</div>
+            </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="logout()" title="Sair" style="padding: 6px 10px; font-size: 1rem;">🚪</button>
+    </header>
+
+    <main class="m-feed" id="feed-container">
+        <div id="feed-summary" style="display:none; justify-content:space-between; align-items:center; font-size:0.8rem; color:#94a3b8;">
+            <span>Comunicados do setor</span>
+            <strong id="feed-count" style="color:#818cf8;">0</strong>
+        </div>
+        <div id="feed-loading" style="text-align:center; padding: 24px; color: #94a3b8;">Carregando...</div>
+        <div id="feed-empty" style="display:none; text-align:center; padding: 24px; color: #94a3b8;">Nenhum comunicado no setor.</div>
+        <div id="feed-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </main>
+
+    <!-- Modal de Dúvida -->
+    <div class="modal-overlay" id="modal-duvida">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-comunicado-titulo">Nova Dúvida</h3>
+                <button class="modal-close" id="modal-close-duvida">✕</button>
+            </div>
+            <div class="form-group">
+                <textarea id="modal-texto-duvida" rows="4" maxlength="500" placeholder="Digite sua dúvida..."></textarea>
+                <small id="char-counter" style="color:#94a3b8;">0/500</small>
+            </div>
+            <div style="display:flex; gap:12px; margin: 10px 0; font-size:0.85rem;">
+                <label><input type="radio" name="visibilidade" id="vis-publica" value="publica" checked /> 🌐 Pública</label>
+                <label><input type="radio" name="visibilidade" id="vis-anonima" value="anonima" /> 🕵️ Anônima</label>
+            </div>
+            <div id="modal-error" class="alert alert-error" style="display:none;"></div>
+            <button class="btn btn-yellow btn-full" id="btn-enviar-duvida">Enviar</button>
+            <button class="btn btn-danger btn-full" id="btn-excluir-duvida" style="display:none; margin-top:8px;">🗑️</button>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/colaborador.js"></script>
+</body>
+</html>

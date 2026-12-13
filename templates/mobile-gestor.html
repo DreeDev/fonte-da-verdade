@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Gestor Mobile - Fonte da Verdade</title>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <style>
+        body { background: #0a0a0f; color: #f1f5f9; padding-bottom: 70px; }
+        .m-topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(15,15,25,0.95); position: sticky; top: 0; z-index: 20; }
+        .m-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; background: #12121c; border-top: 1px solid rgba(255,255,255,0.1); padding: 8px 4px; z-index: 30; }
+        .m-nav button { background: none; border: none; color: #94a3b8; font-size: 1.35rem; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+        .m-nav button.active { background: rgba(99,102,241,0.2); color: #818cf8; }
+        .m-content { padding: 12px; }
+        .gestor-section { display: none; }
+        .gestor-section.active { display: block; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .stat-card { padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+        .duvida-card, .comunicado-gestor-item { padding: 12px; margin-bottom: 10px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
+    </style>
+</head>
+<body>
+    <header class="m-topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <div id="sidebar-avatar" style="width:32px;height:32px;border-radius:50%;background:rgba(99,102,241,0.25);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;color:#c7d2fe;">?</div>
+            <div>
+                <strong id="page-title" style="font-size:0.95rem;">Painel Geral</strong>
+                <div style="font-size:0.72rem; color:#94a3b8;" id="sidebar-nome">Gestor</div>
+            </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="logout()" title="Sair" style="padding: 6px 10px; font-size: 1rem;">🚪</button>
+    </header>
+
+    <main class="m-content">
+        <!-- Painel Geral -->
+        <section id="sec-dashboard" class="gestor-section active">
+            <div class="stats-grid">
+                <div class="stat-card"><div style="font-size:0.72rem;color:#94a3b8;">Comunicados</div><div id="stat-comunicados" style="font-size:1.3rem;font-weight:700;">0</div></div>
+                <div class="stat-card"><div style="font-size:0.72rem;color:#94a3b8;">Pendentes</div><div id="stat-pendentes" style="font-size:1.3rem;font-weight:700;color:#fbbf24;">0</div></div>
+                <div class="stat-card"><div style="font-size:0.72rem;color:#94a3b8;">Respondidas</div><div id="stat-respondidas" style="font-size:1.3rem;font-weight:700;color:#4ade80;">0</div></div>
+                <div class="stat-card"><div style="font-size:0.72rem;color:#94a3b8;">Equipe</div><div id="stat-equipe" style="font-size:1.3rem;font-weight:700;">0</div></div>
+            </div>
+            <h4 style="margin-bottom:8px; font-size:0.85rem;">⏳ Dúvidas Pendentes</h4>
+            <div id="dashboard-duvidas-pendentes"></div>
+        </section>
+
+        <!-- Comunicados -->
+        <section id="sec-comunicados" class="gestor-section">
+            <button class="btn btn-primary btn-full" onclick="abrirModalNovoComunicado()" style="margin-bottom:12px;">➕ Novo Comunicado</button>
+            <div id="lista-comunicados-gestor"></div>
+        </section>
+
+        <!-- Dúvidas -->
+        <section id="sec-duvidas" class="gestor-section">
+            <div style="display:flex; gap:6px; margin-bottom:10px;">
+                <button class="btn btn-ghost btn-sm filter-btn active" onclick="filtrarDuvidas('todas', this)">Todas</button>
+                <button class="btn btn-ghost btn-sm filter-btn" onclick="filtrarDuvidas('pendente', this)">⏳</button>
+                <button class="btn btn-ghost btn-sm filter-btn" onclick="filtrarDuvidas('respondida', this)">✅</button>
+            </div>
+            <div id="lista-duvidas-gestor"></div>
+        </section>
+
+        <!-- Equipe -->
+        <section id="sec-equipe" class="gestor-section">
+            <form id="form-novo-colaborador" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+                <input type="text" id="colab-nome" placeholder="Nome" required />
+                <input type="email" id="colab-email" placeholder="E-mail" required />
+                <select id="select-setor-colab" required></select>
+                <button type="submit" class="btn btn-primary btn-sm">➕ Cadastrar</button>
+            </form>
+            <div id="equipe-alert" class="alert" style="display:none;"></div>
+            <div id="lista-equipe" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </section>
+    </main>
+
+    <!-- Barra inferior Mobile (Thumb-Zone) -->
+    <nav class="m-nav">
+        <button class="nav-item active" onclick="showSection('dashboard')" title="Painel">📊</button>
+        <button class="nav-item" onclick="showSection('comunicados')" title="Comunicados">📢</button>
+        <button class="nav-item" onclick="showSection('duvidas')" title="Dúvidas">💬<span id="badge-duvidas" style="font-size:0.65rem;color:#fbbf24;"></span></button>
+        <button class="nav-item" onclick="showSection('equipe')" title="Equipe">👥</button>
+    </nav>
+
+    <!-- Modal Comunicado -->
+    <div class="modal-overlay" id="modal-comunicado">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-comunicado-titulo">Novo Comunicado</h3>
+                <button class="modal-close" onclick="fecharModalComunicado()">✕</button>
+            </div>
+            <form id="form-comunicado" style="display:flex; flex-direction:column; gap:10px;">
+                <input type="text" id="comunicado-titulo" placeholder="Título" required />
+                <textarea id="comunicado-conteudo" rows="4" placeholder="Conteúdo" required></textarea>
+                <select id="select-setor-comunicado" required></select>
+                <div id="modal-comunicado-error" class="alert alert-error" style="display:none;"></div>
+                <button type="submit" class="btn btn-primary btn-full" id="btn-salvar-comunicado">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/gestor.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Dependências instaladas pelo npm
+node_modules/
+
+# Arquivo de variáveis de ambiente (contém segredos — NUNCA subir no git!)
+.env
+
+# Arquivo do banco de dados SQLite (gerado automaticamente)
+database/banco.db
+
+# Logs do sistema
+*.log
+npm-debug.log*
+
+# Arquivos de sistema do Windows/Mac
+Thumbs.db
+.DS_Store

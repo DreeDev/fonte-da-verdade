@@ -1,0 +1,25 @@
+# Dependências do Node.js
+node_modules/
+backend/node_modules/
+
+# Variáveis de ambiente (nunca enviar segredos ou configurações locais para o Git)
+.env
+backend/.env
+
+# Banco de dados SQLite local e arquivos WAL
+*.db
+*.db-wal
+*.db-shm
+backend/database/banco.db*
+
+# Logs e arquivos temporários
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Documentação local privada
+docs/
+
+# Script de inicialização local (mantém sua porta privada)
+iniciar.bat

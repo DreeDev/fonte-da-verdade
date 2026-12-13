@@ -1,0 +1,36 @@
+@echo off
+cls
+echo ==========================================
+echo        FONTE DA VERDADE - INICIAR
+echo ==========================================
+echo.
+
+:: Vai para o diretorio do script
+cd /d "%~dp0"
+
+:: Entra na pasta backend
+cd backend
+if errorlevel 1 (
+    echo [ERRO] Pasta backend nao encontrada!
+    pause
+    exit /b 1
+)
+
+:: Verifica se a pasta node_modules existe, senao instala
+if not exist node_modules (
+    echo [INFO] Instalando dependencias do backend...
+    call npm install
+)
+
+echo.
+echo [SUCESSO] Sistema iniciado!
+echo.
+echo MANTENHA ESTA JANELA ABERTA!
+echo Substitua SUA_PORTA pela porta configurada no seu backend/.env
+echo ------------------------------------------
+echo.
+
+start "" http://localhost:SUA_PORTA
+call npm run dev
+
+pause

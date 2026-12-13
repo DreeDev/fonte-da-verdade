@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fonte da Verdade - Login</title>
+    <meta name="description" content="Acesse a plataforma Fonte da Verdade para ver os comunicados do seu setor." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/login.css" />
+</head>
+<body class="auth-page">
+
+    <!-- Orbes de fundo animados -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- Seletor de Modo Mobile no canto superior direito -->
+    <button type="button" id="btn-modo-mobile" style="position:fixed;top:16px;right:16px;z-index:50;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(24,24,38,0.9);border:1px solid rgba(255,255,255,0.14);color:#cbd5e1;font-size:0.78rem;font-weight:600;cursor:pointer;backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,0.3);transition:all .2s ease;">
+        📱 Mobile: OFF
+    </button>
+
+    <main class="auth-container">
+        <div class="auth-card" id="auth-card">
+
+            <!-- Logo -->
+            <div class="auth-logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="16" fill="url(#logoGrad)"/>
+                        <path d="M16 8C12.686 8 10 10.686 10 14c0 2.21 1.193 4.14 2.963 5.196V21a1 1 0 001 1h4.074a1 1 0 001-1v-1.804C20.807 18.14 22 16.21 22 14c0-3.314-2.686-6-6-6z" fill="white" opacity=".9"/>
+                        <rect x="13" y="22" width="6" height="1.5" rx=".75" fill="white" opacity=".7"/>
+                        <rect x="13.5" y="24.5" width="5" height="1.5" rx=".75" fill="white" opacity=".5"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#6366f1"/>
+                                <stop offset="100%" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>Fonte da Verdade</h1>
+                    <span>Comunicados Corporativos</span>
+                </div>
+            </div>
+
+            <!-- Mensagem de erro -->
+            <div id="auth-error" class="alert alert-error" style="display:none;"></div>
+
+            <!-- Formulário de Login -->
+            <form id="form-login" class="auth-form" autocomplete="off">
+                <div class="form-group">
+                    <label for="input-email">E-mail</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        <input
+                            type="email"
+                            id="input-email"
+                            name="email"
+                            placeholder="seu@email.com"
+                            required
+                            autocomplete="email"
+                        />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-senha">Senha</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <input
+                            type="password"
+                            id="input-senha"
+                            name="senha"
+                            placeholder="••••••••"
+                            required
+                            autocomplete="current-password"
+                        />
+                        <button type="button" class="toggle-senha" id="toggle-senha" aria-label="Mostrar senha">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="btn-login">
+                    <span class="btn-text">Entrar</span>
+                    <span class="btn-spinner" style="display:none;">
+                        <svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12a9 9 0 11-6.219-8.56"/>
+                        </svg>
+                    </span>
+                </button>
+            </form>
+
+            <p class="auth-hint">
+                💡 Apenas gestores cadastram novos colaboradores.<br/>
+                Fale com seu gestor para obter acesso.
+            </p>
+        </div>
+    </main>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+</body>
+</html>
