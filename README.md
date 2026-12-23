@@ -78,8 +78,32 @@ Projeto- Fonte da Verdade/
 
 *(O próprio `iniciar.bat` instala as dependências, cria o banco SQLite, inicia o servidor e abre o navegador).*
 
-## Credenciais de Teste
+## Credenciais de Teste (desenvolvimento)
+
+As senhas de seed vêm de `SEED_*` no `.env` (veja `.env.example`). Sem essas variáveis, o padrão local é:
 
 * **Gestor (TI):** `gestor@empresa.com` / `gestor123`
 * **Colaborador (TI):** `colaborador@empresa.com` / `senha123`
 * **Colaborador (Comercial):** `bruno@empresa.com` / `senha123`
+
+Novos colaboradores cadastrados pelo gestor recebem uma senha temporária forte, exibida uma única vez, com troca obrigatória no primeiro acesso.
+
+## Administrador Inicial (CLI)
+
+O primeiro administrador é criado pela CLI, de forma idempotente:
+
+```bash
+npm --prefix backend run seed:admin
+```
+
+Os dados vêm de argumentos (`--nome`, `--email`, `--senha`, `--setor-id`/`--setor-nome`), de variáveis de ambiente (`ADMIN_*`, `SETOR_*`) ou de prompt interativo. Se o e-mail já existir, o comando encerra sem alterar a senha.
+
+## Onboarding Fechado
+
+Não há cadastro público nem rota `/setup`. Novos usuários só são criados por um administrador autenticado (perfil Gestor), pelo endpoint `POST /api/gestor/registrar-usuario`, que exige JWT válido (401 sem token, 403 para não-admin).
+
+## Testes
+
+```bash
+npm --prefix backend test
+```

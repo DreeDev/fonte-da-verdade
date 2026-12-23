@@ -104,6 +104,33 @@
                 </button>
             </form>
 
+            <!-- Formulário de troca de senha (primeiro acesso / senha temporária) -->
+            <form id="form-trocar-senha" class="auth-form" style="display:none;">
+                <p class="auth-hint" style="margin-bottom:12px;">
+                    🔐 Primeiro acesso: defina uma nova senha para continuar.
+                </p>
+                <div id="troca-error" class="alert alert-error" style="display:none;"></div>
+                <div class="form-group">
+                    <label for="input-senha-atual">Senha atual (temporária)</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="input-senha-atual" autocomplete="current-password" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="input-nova-senha">Nova senha</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="input-nova-senha" autocomplete="new-password" minlength="8" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="input-confirmar-senha">Confirmar nova senha</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="input-confirmar-senha" autocomplete="new-password" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Salvar nova senha</button>
+            </form>
+
             <p class="auth-hint">
                 💡 Apenas gestores cadastram novos colaboradores.<br/>
                 Fale com seu gestor para obter acesso.

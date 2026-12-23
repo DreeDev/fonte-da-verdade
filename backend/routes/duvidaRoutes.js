@@ -1,9 +1,4 @@
-﻿// ============================================================
-// routes/duvidaRoutes.js - Rotas de Dúvidas
-//
-// Prefixo: /api/duvidas
-// Todas as rotas requerem autenticação (token JWT).
-// ============================================================
+// duvidaRoutes: rotas de dúvidas (/api/duvidas), todas autenticadas.
 
 const express            = require('express');
 const router             = express.Router();

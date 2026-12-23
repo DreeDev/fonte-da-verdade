@@ -1,13 +1,6 @@
-﻿// ============================================================
-// js/auth.js - Lógica da Tela de Login
-//
-// Responsabilidade:
-//   - Gerenciar o formulário de login
-//   - Salvar/ler/remover token e dados do usuário no localStorage
-//   - Redirecionar para a tela correta conforme o perfil
-// ============================================================
+// auth.js: login, sessão no localStorage e redirecionamento por perfil.
 
-// ---- Chaves do localStorage ----
+// Chaves do localStorage
 const TOKEN_KEY  = 'fdv_token';
 const USUARIO_KEY = 'fdv_usuario';
 
@@ -19,7 +12,7 @@ function isMobileDevice() {
     return window.innerWidth <= 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
 
-// ---- Funções de sessão (usadas em todas as páginas) ----
+// Funções de sessão (usadas em todas as páginas)
 
 /** Salva a sessão após login bem-sucedido */
 function salvarSessao(token, usuario) {
@@ -110,20 +103,38 @@ function hideAlert(elementId) {
     if (el) el.style.display = 'none';
 }
 
-// ============================================================
+/** Redireciona para a tela correta conforme o perfil */
+function redirecionarAposLogin(usuario) {
+    if (!usuario) return;
+    if (usuario.perfil_id === 2) {
+        window.location.href = isMobileDevice() ? 'templates/mobile-gestor.html' : 'templates/gestor.html';
+    } else {
+        window.location.href = isMobileDevice() ? 'templates/mobile-colaborador.html' : 'templates/colaborador.html';
+    }
+}
+
+/** Exibe o formulário de troca de senha (primeiro acesso) e esconde o login */
+function mostrarTrocaSenha() {
+    const loginForm = document.getElementById('form-login');
+    const trocaForm = document.getElementById('form-trocar-senha');
+    if (!trocaForm) return;
+    if (loginForm) loginForm.style.display = 'none';
+    trocaForm.style.display = 'block';
+    document.getElementById('input-senha-atual')?.focus();
+}
+
 // LÓGICA DO FORMULÁRIO DE LOGIN
 // (Executada apenas na página index.html)
-// ============================================================
 const formLogin = document.getElementById('form-login');
 
 if (formLogin) {
     // Se já está logado, redireciona direto
     const usuarioLogado = getUsuario();
     if (usuarioLogado && localStorage.getItem(TOKEN_KEY)) {
-        if (usuarioLogado.perfil_id === 2) {
-            window.location.href = isMobileDevice() ? 'templates/mobile-gestor.html' : 'templates/gestor.html';
+        if (usuarioLogado.deve_trocar_senha) {
+            mostrarTrocaSenha();
         } else {
-            window.location.href = isMobileDevice() ? 'templates/mobile-colaborador.html' : 'templates/colaborador.html';
+            redirecionarAposLogin(usuarioLogado);
         }
     }
 
@@ -174,21 +185,56 @@ if (formLogin) {
         try {
             const resposta = await API.auth.login(email, senha);
 
-            // Salva token e dados na sessão
-            salvarSessao(resposta.token, resposta.usuario);
+            // Persiste a sessão já sinalizando se há troca de senha pendente
+            const usuarioSessao = { ...resposta.usuario, deve_trocar_senha: resposta.deve_trocar_senha ? 1 : 0 };
+            salvarSessao(resposta.token, usuarioSessao);
 
-            // Redireciona conforme o perfil
-            if (resposta.usuario.perfil_id === 2) {
-                window.location.href = isMobileDevice() ? 'templates/mobile-gestor.html' : 'templates/gestor.html';
-            } else {
-                window.location.href = isMobileDevice() ? 'templates/mobile-colaborador.html' : 'templates/colaborador.html';
+            // Se a senha é temporária, exige a troca antes de entrar
+            if (resposta.deve_trocar_senha) {
+                mostrarTrocaSenha();
+                return;
             }
+
+            redirecionarAposLogin(usuarioSessao);
 
         } catch (erro) {
             showAlert('auth-error', erro.message || 'Erro ao fazer login. Tente novamente.');
             btnLogin.disabled        = false;
             btnText.style.display    = 'inline';
             btnSpinner.style.display = 'none';
+        }
+    });
+}
+
+// TROCA DE SENHA (primeiro acesso / senha temporária)
+const formTrocarSenha = document.getElementById('form-trocar-senha');
+
+if (formTrocarSenha) {
+    formTrocarSenha.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert('troca-error');
+
+        const senhaAtual = document.getElementById('input-senha-atual').value;
+        const novaSenha  = document.getElementById('input-nova-senha').value;
+        const confirmar  = document.getElementById('input-confirmar-senha').value;
+
+        if (novaSenha !== confirmar) {
+            showAlert('troca-error', 'As senhas não coincidem.');
+            return;
+        }
+
+        try {
+            await API.auth.trocarSenha(senhaAtual, novaSenha);
+
+            // Limpa a exigência local e segue para a tela do perfil
+            const usuario = getUsuario();
+            if (usuario) {
+                usuario.deve_trocar_senha = 0;
+                localStorage.setItem(USUARIO_KEY, JSON.stringify(usuario));
+            }
+            redirecionarAposLogin(usuario);
+        } catch (erro) {
+            showAlert('troca-error', erro.message || 'Erro ao trocar a senha.');
         }
     });
 }

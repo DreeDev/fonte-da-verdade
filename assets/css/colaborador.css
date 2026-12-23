@@ -1,6 +1,4 @@
-﻿/* ============================================================
-   LAYOUT DO COLABORADOR (FEED MOBILE)
-   ============================================================ */
+/* Layout do feed do colaborador */
 .colab-page { display: flex; flex-direction: column; min-height: 100vh; max-width: 600px; margin: 0 auto; }
 
 /* Header fixo */
@@ -110,7 +108,7 @@
 .feed-empty p  { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
 
 
-/* ---- Ajustes Slim (UX focada e menor carga cognitiva) ---- */
+/* Ajustes Slim (UX focada e menor carga cognitiva) */
 .feed-main { padding: 16px 14px 48px; gap: 14px; }
 .comunicado-card { padding: 16px 18px; border-radius: 12px; }
 .comunicado-titulo { font-size: 1rem; margin-bottom: 6px; }
@@ -118,7 +116,7 @@
 .comunicado-actions { margin-top: 12px; padding-top: 10px; gap: 8px; }
 .duvidas-publicas { margin-top: 10px; padding: 10px 12px; }
 
-/* ---- Responsividade Mobile-First (Feed Colaborador) ---- */
+/* Responsividade Mobile-First (Feed Colaborador) */
 .feed-header { padding: 10px 14px; flex-wrap: wrap; gap: 8px; }
 .comunicado-actions { flex-direction: column; }
 .comunicado-actions .btn { width: 100%; justify-content: center; }

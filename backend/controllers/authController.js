@@ -1,31 +1,18 @@
-﻿// ============================================================
-// controllers/authController.js - Lógica de Autenticação
-//
-// Rota atendida:
-//   POST /api/auth/login
-//
-// Fluxo:
-//   1. Recebe { email, senha } no body
-//   2. Busca o usuário pelo email no banco
-//   3. Compara a senha com o hash bcrypt
-//   4. Gera e retorna um JWT com os dados do usuário
-// ============================================================
+// authController: login (POST /login) e troca de senha (PUT /senha).
 
 const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
 const usuarioModel = require('../models/usuarioModel');
+const { validarEmail, validarSenhaForte } = require('../utils/validacao');
 
 const authController = {
 
-    /**
-     * POST /api/auth/login
-     * Autentica o usuário e retorna um token JWT.
-     */
+    // POST /api/auth/login: autentica e retorna um JWT.
     async login(req, res) {
         try {
             const { email, senha } = req.body;
 
-            // --- Validação de entrada ---
+            // Validação de entrada
             if (!email || !senha) {
                 return res.status(400).json({
                     sucesso: false,
@@ -33,7 +20,14 @@ const authController = {
                 });
             }
 
-            // --- Busca o usuário no banco pelo e-mail ---
+            if (!validarEmail(email)) {
+                return res.status(400).json({
+                    sucesso: false,
+                    mensagem: 'Informe um e-mail válido.',
+                });
+            }
+
+            // Busca o usuário no banco pelo e-mail
             const usuario = usuarioModel.buscarPorEmail(email.toLowerCase().trim());
 
             // Mensagem genérica para não vazar se o email existe ou não
@@ -44,7 +38,7 @@ const authController = {
                 });
             }
 
-            // --- Compara a senha enviada com o hash armazenado ---
+            // Compara a senha enviada com o hash armazenado
             const senhaCorreta = await bcrypt.compare(senha, usuario.senha_hash);
 
             if (!senhaCorreta) {
@@ -54,7 +48,7 @@ const authController = {
                 });
             }
 
-            // --- Monta o payload do JWT (dados que ficam dentro do token) ---
+            // Monta o payload do JWT (dados que ficam dentro do token)
             // Não inclua informações sensíveis como senha_hash aqui!
             const payload = {
                 id:         usuario.id,
@@ -66,17 +60,19 @@ const authController = {
                 nome_setor: usuario.nome_setor,
             };
 
-            // --- Gera o token JWT ---
+            // Gera o token JWT
             const token = jwt.sign(payload, process.env.JWT_SECRET, {
                 expiresIn: process.env.JWT_EXPIRES_IN || '8h',
             });
 
-            // --- Retorna o token e os dados do usuário para o front-end ---
+            // Retorna o token e os dados do usuário para o front-end
             return res.status(200).json({
                 sucesso: true,
                 mensagem: `Bem-vindo(a), ${usuario.nome}!`,
                 token,
                 usuario: payload,
+                // Sinaliza ao front que a senha temporária precisa ser trocada.
+                deve_trocar_senha: !!usuario.deve_trocar_senha,
             });
 
         } catch (erro) {
@@ -84,6 +80,58 @@ const authController = {
             return res.status(500).json({
                 sucesso: false,
                 mensagem: 'Erro interno no servidor. Tente novamente.',
+            });
+        }
+    },
+
+    // PUT /api/auth/senha: troca a senha do usuário autenticado (requer token).
+    async trocarSenha(req, res) {
+        try {
+            const { senha_atual, nova_senha } = req.body;
+            const { id } = req.usuario;
+
+            if (!senha_atual || !nova_senha) {
+                return res.status(400).json({
+                    sucesso: false,
+                    mensagem: 'Informe a senha atual e a nova senha.',
+                });
+            }
+
+            const politica = validarSenhaForte(nova_senha);
+            if (!politica.valida) {
+                return res.status(400).json({ sucesso: false, mensagem: politica.mensagem });
+            }
+
+            if (senha_atual === nova_senha) {
+                return res.status(400).json({
+                    sucesso: false,
+                    mensagem: 'A nova senha deve ser diferente da atual.',
+                });
+            }
+
+            const registro = usuarioModel.buscarSenhaHashPorId(id);
+            if (!registro) {
+                return res.status(404).json({ sucesso: false, mensagem: 'Usuário não encontrado.' });
+            }
+
+            const senhaCorreta = await bcrypt.compare(senha_atual, registro.senha_hash);
+            if (!senhaCorreta) {
+                return res.status(401).json({ sucesso: false, mensagem: 'Senha atual incorreta.' });
+            }
+
+            const senha_hash = await bcrypt.hash(nova_senha, 10);
+            usuarioModel.atualizarSenha(id, senha_hash);
+
+            return res.status(200).json({
+                sucesso: true,
+                mensagem: 'Senha atualizada com sucesso!',
+            });
+
+        } catch (erro) {
+            console.error('[authController.trocarSenha] Erro:', erro);
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: 'Erro ao atualizar a senha. Tente novamente.',
             });
         }
     },

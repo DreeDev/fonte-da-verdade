@@ -1,10 +1,4 @@
-﻿// ============================================================
-// models/usuarioModel.js - Camada de Dados: Usuários
-//
-// Responsabilidade: Todas as queries SQL relacionadas à tabela
-// `usuarios`. Os controllers não tocam no banco diretamente -
-// eles chamam funções deste model.
-// ============================================================
+// usuarioModel: queries da tabela usuarios (controllers nunca acessam o banco direto).
 
 const db = require('../config/db');
 
@@ -25,6 +19,7 @@ const usuarioModel = {
                 u.senha_hash,
                 u.perfil_id,
                 u.setor_id,
+                u.deve_trocar_senha,
                 p.nome_perfil,
                 s.nome_setor
             FROM usuarios u
@@ -65,13 +60,39 @@ const usuarioModel = {
      * @param {object} dados - { nome, email, senha_hash, perfil_id, setor_id }
      * @returns {object} - { id: novoId }
      */
-    criar({ nome, email, senha_hash, perfil_id, setor_id }) {
+    criar({ nome, email, senha_hash, perfil_id, setor_id, deve_trocar_senha = 0 }) {
         const stmt = db.prepare(`
-            INSERT INTO usuarios (nome, email, senha_hash, perfil_id, setor_id)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO usuarios (nome, email, senha_hash, perfil_id, setor_id, deve_trocar_senha)
+            VALUES (?, ?, ?, ?, ?, ?)
         `);
-        const resultado = stmt.run(nome, email, senha_hash, perfil_id, setor_id);
+        const resultado = stmt.run(nome, email, senha_hash, perfil_id, setor_id, deve_trocar_senha);
         return { id: resultado.lastInsertRowid };
+    },
+
+    /**
+     * Busca apenas o hash da senha de um usuário (uso interno na troca de senha).
+     * Nunca deve ser exposto em respostas HTTP.
+     * @param {number} id
+     * @returns {object|undefined} - { senha_hash }
+     */
+    buscarSenhaHashPorId(id) {
+        const stmt = db.prepare('SELECT senha_hash FROM usuarios WHERE id = ?');
+        return stmt.get(id);
+    },
+
+    /**
+     * Atualiza o hash da senha e limpa a exigência de troca.
+     * @param {number} id
+     * @param {string} senha_hash
+     * @returns {number} - Linhas afetadas
+     */
+    atualizarSenha(id, senha_hash) {
+        const stmt = db.prepare(`
+            UPDATE usuarios
+            SET senha_hash = ?, deve_trocar_senha = 0
+            WHERE id = ?
+        `);
+        return stmt.run(senha_hash, id).changes;
     },
 
     /**

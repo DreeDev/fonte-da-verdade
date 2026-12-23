@@ -1,9 +1,4 @@
-﻿// ============================================================
-// models/cienciaModel.js - Camada de Dados: Ciências ("Estou Ciente")
-//
-// Responsabilidade: Queries da tabela pivot `ciencias`.
-// Registra quando um colaborador confirma que leu um comunicado.
-// ============================================================
+// cienciaModel: registros de "Estou Ciente" na tabela pivot ciencias.
 
 const db = require('../config/db');
 

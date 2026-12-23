@@ -1,10 +1,5 @@
-﻿// ============================================================
-// routes/comunicadoRoutes.js - Rotas de Comunicados
-//
-// Prefixo: /api/comunicados
-// Todas as rotas requerem autenticação (token JWT).
-// Criar e editar exigem perfil de Gestor (autorizar).
-// ============================================================
+// comunicadoRoutes: rotas de comunicados (/api/comunicados), todas autenticadas;
+// criar e editar exigem perfil de Gestor.
 
 const express                 = require('express');
 const router                  = express.Router();

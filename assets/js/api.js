@@ -1,14 +1,6 @@
-﻿// ============================================================
-// js/api.js - Camada de Comunicação com a API REST
-//
-// Responsabilidade: Todas as chamadas fetch() para o backend.
-// Injeta automaticamente o token JWT em rotas protegidas.
-// Centraliza o tratamento de erros de rede.
-// ============================================================
+// api.js: chamadas fetch ao backend, injetando o JWT nas rotas protegidas.
 
 const API_BASE = 'http://localhost:3000/api';
-
-// ---- Helpers internos ----
 
 /** Retorna o token JWT salvo no localStorage */
 function getToken() {
@@ -49,12 +41,10 @@ async function request(url, options = {}) {
     }
 }
 
-// ============================================================
 // MÓDULO DE API - Funções exportadas globalmente
-// ============================================================
 const API = {
 
-    // ---- Autenticação ----
+    // Autenticação
     auth: {
         /**
          * Faz login e retorna { token, usuario }
@@ -68,9 +58,18 @@ const API = {
                 body:    JSON.stringify({ email, senha }),
             });
         },
+
+        /** Troca a senha do usuário autenticado (primeiro acesso) */
+        trocarSenha(senha_atual, nova_senha) {
+            return request(`${API_BASE}/auth/senha`, {
+                method:  'PUT',
+                headers: headers(),
+                body:    JSON.stringify({ senha_atual, nova_senha }),
+            });
+        },
     },
 
-    // ---- Gestor ----
+    // Gestor
     gestor: {
         /** Cadastra um novo colaborador */
         registrarUsuario(nome, email, setor_id) {
@@ -112,7 +111,7 @@ const API = {
         },
     },
 
-    // ---- Comunicados ----
+    // Comunicados
     comunicados: {
         /** Cria um comunicado (Gestor) */
         criar(titulo, conteudo, setor_id) {
@@ -148,7 +147,7 @@ const API = {
         },
     },
 
-    // ---- Dúvidas ----
+    // Dúvidas
     duvidas: {
         /** Envia uma dúvida */
         criar(comunicado_id, texto, tipo_visibilidade) {

@@ -1,11 +1,4 @@
-﻿// ============================================================
-// routes/gestorRoutes.js - Rotas Exclusivas do Gestor
-//
-// Prefixo: /api/gestor
-// Todas as rotas aqui requerem:
-//   1. autenticar → token JWT válido
-//   2. autorizar  → perfil_id === 2 (Gestor)
-// ============================================================
+// gestorRoutes: rotas exclusivas do Gestor (/api/gestor), protegidas por autenticar + autorizar.
 
 const express           = require('express');
 const router            = express.Router();
@@ -16,9 +9,7 @@ const autorizar         = require('../middlewares/autorizar');
 // Aplica autenticação + autorização em TODAS as rotas deste arquivo
 router.use(autenticar, autorizar);
 
-// POST /api/gestor/registrar-usuario
-// Body: { nome, email, setor_id }
-// Cadastra um novo colaborador. Senha inicial = e-mail do colaborador.
+// POST /api/gestor/registrar-usuario: cadastra colaborador (senha temporária retornada uma vez).
 router.post('/registrar-usuario', gestorController.registrarUsuario);
 
 // GET /api/gestor/usuarios

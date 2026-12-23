@@ -1,6 +1,4 @@
-﻿/* ============================================================
-   PÁGINA DE LOGIN
-   ============================================================ */
+/* Página de login */
 .auth-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; overflow: hidden; }
 
 .auth-container { position: relative; z-index: 1; width: 100%; max-width: 400px; }
@@ -41,7 +39,7 @@
 }
 
 
-/* ---- Responsividade Mobile-First (Login) ---- */
+/* Responsividade Mobile-First (Login) */
 .auth-container { padding: 16px; width: 100%; }
 .auth-card { width: 100%; padding: 22px 18px; }
 @media (min-width: 640px) {

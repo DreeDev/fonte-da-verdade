@@ -1,11 +1,4 @@
-﻿// ============================================================
-// controllers/duvidaController.js - Lógica de Dúvidas
-//
-// Rotas atendidas:
-//   POST /api/duvidas              → Enviar dúvida (Colaborador)
-//   PUT  /api/duvidas/:id          → Editar dúvida pendente (Colaborador, dono)
-//   GET  /api/duvidas/comunicado/:comunicado_id → Listar dúvidas públicas
-// ============================================================
+// duvidaController: criar/editar/excluir dúvidas e listar as públicas de um comunicado.
 
 const duvidaModel    = require('../models/duvidaModel');
 const comunicadoModel = require('../models/comunicadoModel');
@@ -22,7 +15,7 @@ const duvidaController = {
             const { comunicado_id, texto, tipo_visibilidade } = req.body;
             const { id: usuario_id, setor_id } = req.usuario;
 
-            // --- Validação de entrada ---
+            // Validação de entrada
             if (!comunicado_id || !texto || !tipo_visibilidade) {
                 return res.status(400).json({
                     sucesso: false,
@@ -44,7 +37,7 @@ const duvidaController = {
                 });
             }
 
-            // --- Verifica se o comunicado existe ---
+            // Verifica se o comunicado existe
             const comunicado = comunicadoModel.buscarPorId(parseInt(comunicado_id));
             if (!comunicado) {
                 return res.status(404).json({
@@ -53,7 +46,7 @@ const duvidaController = {
                 });
             }
 
-            // --- Verifica se o comunicado pertence ao setor do usuário ---
+            // Verifica se o comunicado pertence ao setor do usuário
             if (comunicado.setor_id !== setor_id) {
                 return res.status(403).json({
                     sucesso: false,
@@ -61,7 +54,7 @@ const duvidaController = {
                 });
             }
 
-            // --- Cria a dúvida ---
+            // Cria a dúvida
             const novaDuvida = duvidaModel.criar({
                 comunicado_id:    parseInt(comunicado_id),
                 usuario_id,
@@ -90,20 +83,14 @@ const duvidaController = {
         }
     },
 
-    /**
-     * PUT /api/duvidas/:id
-     * Edita o texto de uma dúvida.
-     * Regras de negócio:
-     *   1. Apenas o AUTOR pode editar.
-     *   2. Só é possível editar se o status for "pendente" (não respondida).
-     */
+    // PUT /api/duvidas/:id: só o autor edita, e só enquanto estiver pendente.
     editar(req, res) {
         try {
             const { id }   = req.params;
             const { texto } = req.body;
             const { id: usuario_id, setor_id } = req.usuario;
 
-            // --- Validação de entrada ---
+            // Validação de entrada
             if (!texto || texto.trim().length < 5) {
                 return res.status(400).json({
                     sucesso: false,
@@ -111,7 +98,7 @@ const duvidaController = {
                 });
             }
 
-            // --- Busca a dúvida para verificar autoria e status ---
+            // Busca a dúvida para verificar autoria e status
             const duvida = duvidaModel.buscarPorId(parseInt(id));
 
             if (!duvida) {
@@ -121,7 +108,7 @@ const duvidaController = {
                 });
             }
 
-            // --- Verifica se o usuário logado é o autor ---
+            // Verifica se o usuário logado é o autor
             if (duvida.usuario_id !== usuario_id) {
                 return res.status(403).json({
                     sucesso: false,
@@ -129,7 +116,7 @@ const duvidaController = {
                 });
             }
 
-            // --- Verifica se a dúvida ainda está pendente ---
+            // Verifica se a dúvida ainda está pendente
             if (duvida.status !== 'pendente') {
                 return res.status(400).json({
                     sucesso: false,
@@ -137,7 +124,7 @@ const duvidaController = {
                 });
             }
 
-            // --- Executa a atualização ---
+            // Executa a atualização
             // (A query SQL no model também verifica status='pendente' como segunda camada)
             const alteracoes = duvidaModel.atualizarTexto(parseInt(id), texto.trim());
 

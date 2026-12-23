@@ -1,31 +1,19 @@
-﻿// ============================================================
-// controllers/gestorController.js - Lógica do Gestor
-//
-// Rotas atendidas (todas protegidas por autenticar + autorizar):
-//   POST /api/gestor/registrar-usuario  → Cadastra novo colaborador
-//   GET  /api/gestor/usuarios           → Lista colaboradores do setor
-//   GET  /api/gestor/setores            → Lista todos os setores
-//   GET  /api/gestor/duvidas            → Painel de dúvidas do gestor
-//   POST /api/gestor/duvidas/:id/responder → Responde uma dúvida
-// ============================================================
+// gestorController: cadastro de colaboradores, setores, painel e resposta de dúvidas.
 
 const bcrypt       = require('bcryptjs');
 const usuarioModel    = require('../models/usuarioModel');
 const duvidaModel     = require('../models/duvidaModel');
 const comunicadoModel = require('../models/comunicadoModel');
+const { validarEmail, gerarSenhaTemporaria } = require('../utils/validacao');
 
 const gestorController = {
 
-    /**
-     * POST /api/gestor/registrar-usuario
-     * Cadastra um novo colaborador. A senha inicial é o próprio e-mail.
-     * Exclusivo para Gestores (middleware autorizar.js já garante isso).
-     */
+    // POST /api/gestor/registrar-usuario: cadastra colaborador com senha temporária.
     async registrarUsuario(req, res) {
         try {
             const { nome, email, setor_id } = req.body;
 
-            // --- Validação de entrada ---
+            // Validação de entrada
             if (!nome || !email || !setor_id) {
                 return res.status(400).json({
                     sucesso: false,
@@ -33,10 +21,33 @@ const gestorController = {
                 });
             }
 
-            // Normaliza o e-mail para minúsculas
+            if (nome.trim().length < 3) {
+                return res.status(400).json({
+                    sucesso: false,
+                    mensagem: 'O nome deve ter pelo menos 3 caracteres.',
+                });
+            }
+
             const emailNormalizado = email.toLowerCase().trim();
 
-            // --- Verifica se o e-mail já está cadastrado ---
+            // Valida o formato do e-mail
+            if (!validarEmail(emailNormalizado)) {
+                return res.status(400).json({
+                    sucesso: false,
+                    mensagem: 'Informe um e-mail válido.',
+                });
+            }
+
+            // Setor explícito e existente
+            const setorId = Number(setor_id);
+            if (!Number.isInteger(setorId) || setorId <= 0) {
+                return res.status(400).json({ sucesso: false, mensagem: 'Setor inválido.' });
+            }
+            if (!usuarioModel.listarSetores().some((s) => s.id === setorId)) {
+                return res.status(404).json({ sucesso: false, mensagem: 'Setor não encontrado.' });
+            }
+
+            // Verifica se o e-mail já está cadastrado
             const usuarioExistente = usuarioModel.buscarPorEmail(emailNormalizado);
             if (usuarioExistente) {
                 return res.status(409).json({
@@ -45,28 +56,31 @@ const gestorController = {
                 });
             }
 
-            // --- Gera o hash da senha inicial (= e-mail do colaborador) ---
-            // Salt 10 é o padrão recomendado para bcrypt (bom equilíbrio segurança/performance)
-            const senhaInicial = emailNormalizado;
-            const senha_hash   = await bcrypt.hash(senhaInicial, 10);
+            // Gera uma senha temporária forte e o hash bcrypt
+            // A senha em texto puro é devolvida UMA única vez na resposta.
+            const senhaTemporaria = gerarSenhaTemporaria();
+            const senha_hash      = await bcrypt.hash(senhaTemporaria, 10);
 
-            // --- Cria o usuário com perfil de Colaborador (perfil_id = 1) ---
+            // Cria o usuário com perfil de Colaborador (perfil_id = 1)
             const novoUsuario = usuarioModel.criar({
                 nome:      nome.trim(),
                 email:     emailNormalizado,
                 senha_hash,
                 perfil_id: 1, // 1 = Colaborador
-                setor_id:  parseInt(setor_id),
+                setor_id:  setorId,
+                deve_trocar_senha: 1, // Troca obrigatória no primeiro acesso
             });
 
             return res.status(201).json({
                 sucesso: true,
-                mensagem: `Colaborador "${nome}" cadastrado com sucesso! A senha inicial é o e-mail dele.`,
+                mensagem: `Colaborador "${nome}" cadastrado! A senha temporária deve ser trocada no primeiro acesso.`,
+                senha_temporaria: senhaTemporaria,
                 usuario: {
                     id:    novoUsuario.id,
                     nome:  nome.trim(),
                     email: emailNormalizado,
-                    setor_id: parseInt(setor_id),
+                    perfil: 'Colaborador',
+                    setor_id: setorId,
                 },
             });
 

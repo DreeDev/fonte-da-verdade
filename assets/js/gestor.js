@@ -1,23 +1,11 @@
-﻿// ============================================================
-// js/gestor.js - Lógica do Painel do Gestor
-//
-// Responsabilidade:
-//   - Verificar autenticação com perfil Gestor
-//   - Gerenciar navegação entre seções (SPA simples)
-//   - CRUD de comunicados (criar, editar, listar)
-//   - Painel de dúvidas com filtros e resposta inline
-//   - Gerenciamento da equipe (cadastro + tabela)
-//   - Dashboard com estatísticas em tempo real
-// ============================================================
+// gestor.js: painel do gestor (navegação SPA, comunicados, dúvidas, equipe e dashboard).
 
-// ---- Estado global ----
+// Estado global
 let todosSetores     = [];   // Cache de setores para os <select>
 let todasDuvidas     = [];   // Cache de dúvidas para filtro client-side
 let todosComunicados = [];   // Cache de comunicados
 
-// ============================================================
 // INICIALIZAÇÃO
-// ============================================================
 (async function init() {
     // Exige autenticação com perfil Gestor (2)
     const usuario = requireAuth(2);
@@ -47,9 +35,7 @@ let todosComunicados = [];   // Cache de comunicados
     }
 })();
 
-// ============================================================
 // NAVEGAÇÃO ENTRE SEÇÕES (SPA simples)
-// ============================================================
 
 const titulos = {
     dashboard:    'Painel Geral',
@@ -79,9 +65,7 @@ function toggleSidebar() {
     backdrop.style.display = sidebar.classList.contains('open') ? 'block' : 'none';
 }
 
-// ============================================================
 // COMUNICADOS - CRUD
-// ============================================================
 
 async function carregarComunicados() {
     const usuario = getUsuario();
@@ -246,9 +230,7 @@ function cancelarEdicao() {
     document.getElementById('btn-cancelar-edicao').style.display = 'none';
 }
 
-// ============================================================
 // DÚVIDAS - PAINEL + FILTROS + RESPOSTA
-// ============================================================
 
 async function carregarDuvidas() {
     const lista = document.getElementById('lista-duvidas');
@@ -394,9 +376,7 @@ async function responderDuvida(id) {
     }
 }
 
-// ============================================================
 // EQUIPE - CADASTRO + TABELA
-// ============================================================
 
 async function carregarEquipe() {
     const tbody = document.getElementById('tabela-colaboradores');
@@ -446,8 +426,9 @@ async function cadastrarColaborador() {
     }
 
     try {
-        await API.gestor.registrarUsuario(nome, email, parseInt(setor_id));
-        showAlert('equipe-success', `✅ Colaborador "${nome}" cadastrado! Senha inicial: ${email}`, 'success');
+        const resp = await API.gestor.registrarUsuario(nome, email, parseInt(setor_id));
+        const senhaTemp = resp.senha_temporaria ? ` Senha temporária: ${resp.senha_temporaria}` : '';
+        showAlert('equipe-success', `✅ Colaborador "${nome}" cadastrado!${senhaTemp} (troca obrigatória no primeiro acesso)`, 'success');
 
         document.getElementById('input-colab-nome').value  = '';
         document.getElementById('input-colab-email').value = '';
@@ -459,9 +440,7 @@ async function cadastrarColaborador() {
     }
 }
 
-// ============================================================
 // DASHBOARD - ESTATÍSTICAS
-// ============================================================
 
 function atualizarDashboard() {
     const pendentes = todasDuvidas.filter(d => d.status === 'pendente');
@@ -519,9 +498,7 @@ function atualizarDashboard() {
     }
 }
 
-// ============================================================
 // UTILITÁRIOS
-// ============================================================
 
 /** Popula todos os <select> de setor na página */
 function popularSelects() {

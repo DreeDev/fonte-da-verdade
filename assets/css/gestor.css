@@ -1,6 +1,4 @@
-﻿/* ============================================================
-   LAYOUT DO GESTOR (PAINEL WEB)
-   ============================================================ */
+/* Layout do painel do gestor */
 .gestor-page { display: flex; min-height: 100vh; }
 
 /* Sidebar */
@@ -192,14 +190,14 @@
 .empty-state .empty-icon { font-size: 2.5rem; }
 .empty-state p { font-size: 0.875rem; }
 
-/* ---- Ajustes Slim (Painel compacto e direto) ---- */
+/* Ajustes Slim (Painel compacto e direto) */
 .gestor-main { padding: 20px 24px; }
 .stat-card { padding: 14px 16px; }
 .duvida-card { padding: 14px 16px; }
 .comunicado-gestor-item { padding: 14px 16px; }
 .sidebar-nav .nav-item { padding: 9px 12px; font-size: 0.86rem; }
 
-/* ---- Responsividade Mobile-First (Painel do Gestor) ---- */
+/* Responsividade Mobile-First (Painel do Gestor) */
 .gestor-main { padding: 16px 14px; width: 100%; overflow-x: hidden; }
 .stats-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }

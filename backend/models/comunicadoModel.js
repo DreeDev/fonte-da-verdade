@@ -1,10 +1,4 @@
-﻿// ============================================================
-// models/comunicadoModel.js - Camada de Dados: Comunicados
-//
-// Responsabilidade: Todas as queries SQL da tabela `comunicados`.
-// Inclui filtros inteligentes para ocultar comunicados que o
-// colaborador já marcou como "Estou Ciente".
-// ============================================================
+// comunicadoModel: queries da tabela comunicados, com filtros por setor e ciência.
 
 const db = require('../config/db');
 

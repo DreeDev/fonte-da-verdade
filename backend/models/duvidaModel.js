@@ -1,10 +1,4 @@
-﻿// ============================================================
-// models/duvidaModel.js - Camada de Dados: Dúvidas
-//
-// Responsabilidade: Queries SQL da tabela `duvidas`.
-// Aplica a lógica de anonimização: quando o tipo_visibilidade
-// é 'anonima', o nome do autor é substituído na query.
-// ============================================================
+// duvidaModel: queries da tabela duvidas, incluindo a anonimização do autor.
 
 const db = require('../config/db');
 

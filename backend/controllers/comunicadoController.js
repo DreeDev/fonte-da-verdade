@@ -1,12 +1,4 @@
-﻿// ============================================================
-// controllers/comunicadoController.js - Lógica de Comunicados
-//
-// Rotas atendidas:
-//   POST /api/comunicados              → Criar comunicado (Gestor)
-//   PUT  /api/comunicados/:id          → Editar comunicado (Gestor, dono)
-//   GET  /api/comunicados/setor/:setor_id → Listar por setor (todos)
-//   POST /api/comunicados/:id/ciente   → Marcar "Estou Ciente" (Colaborador)
-// ============================================================
+// comunicadoController: criar/editar/listar comunicados e marcar ciência.
 
 const comunicadoModel = require('../models/comunicadoModel');
 const cienciaModel    = require('../models/cienciaModel');
@@ -22,7 +14,7 @@ const comunicadoController = {
             const { titulo, conteudo, setor_id } = req.body;
             const autor_id = req.usuario.id; // ID do gestor logado, vem do token JWT
 
-            // --- Validação de entrada ---
+            // Validação de entrada
             if (!titulo || !conteudo || !setor_id) {
                 return res.status(400).json({
                     sucesso: false,
@@ -37,7 +29,7 @@ const comunicadoController = {
                 });
             }
 
-            // --- Cria o comunicado ---
+            // Cria o comunicado
             const novoComunicado = comunicadoModel.criar({
                 titulo:   titulo.trim(),
                 conteudo: conteudo.trim(),
@@ -74,7 +66,7 @@ const comunicadoController = {
             const { titulo, conteudo, setor_id } = req.body;
             const { id: usuario_id }      = req.usuario;
 
-            // --- Validação de entrada ---
+            // Validação de entrada
             if (!titulo || !conteudo || !setor_id) {
                 return res.status(400).json({
                     sucesso: false,
@@ -82,7 +74,7 @@ const comunicadoController = {
                 });
             }
 
-            // --- Verifica se o comunicado existe ---
+            // Verifica se o comunicado existe
             const comunicadoExistente = comunicadoModel.buscarPorId(parseInt(id));
             if (!comunicadoExistente) {
                 return res.status(404).json({
@@ -91,7 +83,7 @@ const comunicadoController = {
                 });
             }
 
-            // --- Verifica se o usuário logado é o autor do comunicado ---
+            // Verifica se o usuário logado é o autor do comunicado
             if (comunicadoExistente.autor_id !== usuario_id) {
                 return res.status(403).json({
                     sucesso: false,
@@ -99,7 +91,7 @@ const comunicadoController = {
                 });
             }
 
-            // --- Executa a atualização ---
+            // Executa a atualização
             comunicadoModel.atualizar(parseInt(id), {
                 titulo:   titulo.trim(),
                 conteudo: conteudo.trim(),
@@ -124,15 +116,8 @@ const comunicadoController = {
         }
     },
 
-    /**
-     * GET /api/comunicados/setor/:setor_id
-     * Lista os comunicados de um setor.
-     *
-     * - Colaboradores: veem apenas comunicados que NÃO marcaram como cientes.
-     * - Gestores: veem todos os comunicados com estatísticas.
-     *
-     * O perfil é detectado automaticamente pelo token JWT.
-     */
+    // GET /api/comunicados/setor/:setor_id: colaborador vê só os não lidos,
+    // gestor vê todos com estatísticas (perfil vem do JWT).
     listarPorSetor(req, res) {
         try {
             const { setor_id }          = req.params;

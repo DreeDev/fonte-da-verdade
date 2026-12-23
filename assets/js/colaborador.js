@@ -1,22 +1,11 @@
-﻿// ============================================================
-// js/colaborador.js - Lógica do Feed do Colaborador
-//
-// Responsabilidade:
-//   - Verificar autenticação e redirecionar se necessário
-//   - Carregar e renderizar os comunicados do setor
-//   - Gerenciar o botão "Estou Ciente" (remove do feed)
-//   - Gerenciar o modal "Tenho uma Dúvida" (envio/edição)
-//   - Exibir dúvidas públicas dentro de cada comunicado
-// ============================================================
+// colaborador.js: feed do colaborador, botão "Estou Ciente" e modal de dúvidas.
 
-// ---- Estado global da página ----
+// Estado global da página
 let comunicadoAtivo = null; // Comunicado vinculado ao modal de dúvida aberto
 let duvidaEnviadaId = null; // ID da dúvida recém-enviada (para edição)
 const duvidasMap = {};    // Cache das dúvidas por ID para edição segura
 
-// ============================================================
 // INICIALIZAÇÃO
-// ============================================================
 (function init() {
     // Exige autenticação com perfil Colaborador (1)
     const usuario = requireAuth(1);
@@ -34,23 +23,31 @@ const duvidasMap = {};    // Cache das dúvidas por ID para edição segura
     configurarModalDuvida();
 })();
 
-// ============================================================
 // FEED DE COMUNICADOS
-// ============================================================
 
-async function carregarFeed(setor_id) {
+async function carregarFeed(setorId = getUsuario()?.setor_id) {
     const feedList    = document.getElementById('feed-list');
     const feedLoading = document.getElementById('feed-loading');
     const feedEmpty   = document.getElementById('feed-empty');
     const feedSummary = document.getElementById('feed-summary');
     const feedCount   = document.getElementById('feed-count');
 
+    // Guarda: sem setor válido não dispara requisição para /setor/undefined
+    if (!setorId) {
+        feedLoading.style.display = 'none';
+        feedList.innerHTML = `
+            <div class="alert alert-error">
+                ⚠️ Não foi possível identificar seu setor. Faça login novamente.
+            </div>`;
+        return;
+    }
+
     feedLoading.style.display = 'flex';
     feedEmpty.style.display   = 'none';
     feedList.innerHTML        = '';
 
     try {
-        const resp = await API.comunicados.listarPorSetor(setor_id);
+        const resp = await API.comunicados.listarPorSetor(setorId);
         const comunicados = resp.comunicados || [];
 
         feedLoading.style.display = 'none';
@@ -97,9 +94,8 @@ function criarCardComunicado(comunicado, duvidas = []) {
     card.setAttribute('data-delay', Math.random() * 0.3);
     card.style.animationDelay = `${Math.random() * 0.2}s`;
 
-    const usuarioLogado = getUsuario();
     const temDuvidaPendente = duvidas.some(
-        d => d.status === 'pendente' && usuarioLogado && d.usuario_id === usuarioLogado.id
+        d => d.status === 'pendente' && d.sou_autor
     );
 
     // Dúvidas públicas / respondidas para exibir no feed
@@ -110,11 +106,11 @@ function criarCardComunicado(comunicado, duvidas = []) {
             </div>
             ${duvidas.map(d => {
                 duvidasMap[d.id] = d;
-                const podeGerenciar = usuarioLogado && d.usuario_id === usuarioLogado.id && d.status === 'pendente';
+                const podeGerenciar = d.sou_autor && d.status === 'pendente';
                 return `
                 <div class="duvida-publica">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                        <div class="duvida-pub-autor">${d.autor_nome}</div>
+                        <div class="duvida-pub-autor">${escapeHtml(d.autor_nome)}</div>
                         ${podeGerenciar ? `
                             <div style="display:flex;gap:6px;">
                                 <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:0.72rem;" onclick="abrirEdicaoDuvida(${d.id})">Editar</button>
@@ -169,9 +165,7 @@ function criarCardComunicado(comunicado, duvidas = []) {
     return card;
 }
 
-// ============================================================
 // AÇÃO: ESTOU CIENTE
-// ============================================================
 
 async function marcarCiente(comunicadoId) {
     const btn = document.getElementById(`btn-ciente-${comunicadoId}`);
@@ -215,9 +209,7 @@ function atualizarContador() {
     }
 }
 
-// ============================================================
 // MODAL: TENHO UMA DÚVIDA
-// ============================================================
 
 function configurarModalDuvida() {
     // Fechar modal
@@ -299,7 +291,7 @@ async function enviarDuvida() {
         const btnExcluir = document.getElementById('btn-excluir-duvida');
         if (btnExcluir) btnExcluir.style.display = 'inline-flex';
 
-        carregarFeed();
+        carregarFeed(getUsuario()?.setor_id);
 
         // Fecha após 2.5s
         setTimeout(fecharModalDuvida, 2500);
@@ -329,7 +321,7 @@ async function editarDuvida() {
     try {
         await API.duvidas.editar(duvidaEnviadaId, texto);
         btn.textContent = '✅ Atualizado!';
-        carregarFeed();
+        carregarFeed(getUsuario()?.setor_id);
         setTimeout(fecharModalDuvida, 1000);
     } catch (erro) {
         showAlert('modal-error', erro.message || 'Erro ao editar dúvida.');
@@ -349,7 +341,7 @@ async function excluirDuvida() {
         await API.duvidas.deletar(duvidaEnviadaId);
         duvidaEnviadaId = null;
         fecharModalDuvida();
-        carregarFeed();
+        carregarFeed(getUsuario()?.setor_id);
     } catch (erro) {
         showAlert('modal-error', erro.message || 'Erro ao excluir dúvida.');
         btnExcluir.disabled = false;
@@ -388,15 +380,13 @@ async function excluirDuvidaFeed(id) {
     if (!confirm('Deseja realmente excluir esta pergunta?')) return;
     try {
         await API.duvidas.deletar(id);
-        carregarFeed();
+        carregarFeed(getUsuario()?.setor_id);
     } catch (erro) {
         alert(erro.message || 'Erro ao excluir dúvida.');
     }
 }
 
-// ============================================================
 // UTILITÁRIOS
-// ============================================================
 
 /** Escapa caracteres HTML para evitar XSS */
 function escapeHtml(str = '') {

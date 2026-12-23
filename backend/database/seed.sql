@@ -1,30 +1,19 @@
-﻿-- ============================================================
--- FONTE DA VERDADE - Seed de Dados para Teste
--- Descrição: Popula o banco com dados fictícios para desenvolver
--- e testar sem precisar criar dados manualmente.
---
--- ⚠️ ATENÇÃO: Execute APÓS o schema.sql
--- ============================================================
+-- Seed de dados fictícios para desenvolvimento. Execute após o schema.sql.
 
 -- Ativa chaves estrangeiras
 PRAGMA foreign_keys = ON;
 
--- ------------------------------------------------------------
 -- Perfis base do sistema
--- ------------------------------------------------------------
 INSERT OR IGNORE INTO perfis (id, nome_perfil) VALUES
     (1, 'Colaborador'),
     (2, 'Gestor');
 
--- ------------------------------------------------------------
 -- Setores de exemplo
--- ------------------------------------------------------------
 INSERT OR IGNORE INTO setores (id, nome_setor) VALUES
     (1, 'Tecnologia da Informação'),
     (2, 'Comercial'),
     (3, 'Recursos Humanos');
 
--- ------------------------------------------------------------
 -- Usuários de teste
 --
 -- GESTOR DE TESTE:
@@ -35,7 +24,6 @@ INSERT OR IGNORE INTO setores (id, nome_setor) VALUES
 -- COLABORADOR DE TESTE:
 --   Email: colaborador@empresa.com
 --   Senha: colaborador@empresa.com  ← senha = email (padrão do MVP)
--- ------------------------------------------------------------
 
 -- Gestor (perfil_id=2, setor TI)
 INSERT OR IGNORE INTO usuarios (id, nome, email, senha_hash, perfil_id, setor_id) VALUES
@@ -72,9 +60,7 @@ INSERT OR IGNORE INTO usuarios (id, nome, email, senha_hash, perfil_id, setor_id
         2
     );
 
--- ------------------------------------------------------------
 -- Comunicados de exemplo
--- ------------------------------------------------------------
 INSERT OR IGNORE INTO comunicados (id, titulo, conteudo, autor_id, setor_id) VALUES
     (
         1,

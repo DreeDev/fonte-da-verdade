@@ -1,41 +1,40 @@
-﻿// ============================================================
-// server.js - Entry Point da Aplicação
-//
-// Projeto: Fonte da Verdade - MVP de Comunicados Corporativos
-// Arquitetura: REST API (padrão MVC) com Node.js + Express
-//
-// Responsabilidade:
-//   - Carrega as variáveis de ambiente do arquivo .env
-//   - Inicializa o banco de dados (via config/db.js)
-//   - Configura os middlewares globais (CORS, JSON parser)
-//   - Registra todas as rotas com seus prefixos
-//   - Inicia o servidor na porta configurada
-// ============================================================
+// Entry point da API: carrega env, valida o segredo JWT,
+// inicializa o banco e registra middlewares e rotas.
 
 // Carrega as variáveis do arquivo .env PRIMEIRO, antes de tudo
 require('dotenv').config();
+
+// Validação do segredo JWT
+// Aborta o boot se o segredo estiver ausente ou ainda for o placeholder de exemplo.
+// Um segredo fraco/conhecido permite forjar tokens válidos.
+const PLACEHOLDERS_JWT = new Set([
+    'SUA_CHAVE_SECRETA_AQUI',
+    'sua_chave_secreta_aqui',
+    'changeme',
+]);
+const jwtSecret = process.env.JWT_SECRET;
+if (!jwtSecret || jwtSecret.trim() === '' || PLACEHOLDERS_JWT.has(jwtSecret)) {
+    console.error('❌ JWT_SECRET ausente ou com placeholder de exemplo. Defina um segredo forte em backend/.env antes de iniciar.');
+    process.exit(1);
+}
 
 const express = require('express');
 const cors    = require('cors');
 const path    = require('path');
 
-// ---- Inicializa o banco de dados ----
-// A importação já executa a conexão e o schema.sql automaticamente
+// A importação já conecta e aplica schema/migração/seed
 require('./config/db');
 
-// ---- Importa as rotas ----
+// Importa as rotas
 const authRoutes        = require('./routes/authRoutes');
 const gestorRoutes      = require('./routes/gestorRoutes');
 const comunicadoRoutes  = require('./routes/comunicadoRoutes');
 const duvidaRoutes      = require('./routes/duvidaRoutes');
 
-// ---- Cria a aplicação Express ----
 const app = express();
 
-// ============================================================
 // MIDDLEWARES GLOBAIS
 // Executados em toda requisição, na ordem declarada abaixo.
-// ============================================================
 
 // CORS: Permite que o front-end (em outra porta/domínio) acesse a API.
 // Em produção, restrinja a origem para o domínio do seu front-end.
@@ -74,15 +73,11 @@ app.use('/api/auth/login', (req, res, next) => {
     next();
 });
 
-// JSON Parser: Permite ler req.body como objeto JavaScript
+// Lê req.body em JSON e em formulários HTML tradicionais
 app.use(express.json());
-
-// URL Encoded: Permite ler dados de formulários HTML tradicionais
 app.use(express.urlencoded({ extended: true }));
 
-// ============================================================
 // ROTAS DA API
-// ============================================================
 
 // Rota raiz - Health check simples para confirmar que o servidor está no ar
 app.get('/api', (req, res) => {
@@ -111,21 +106,17 @@ app.use('/api/comunicados', comunicadoRoutes);
 // Dúvidas (enviar, editar, listar)
 app.use('/api/duvidas', duvidaRoutes);
 
-// ============================================================
 // SERVIR FRONT-END ESTÁTICO (Dispensa Live Server)
 // Expõe apenas index.html, /assets e /templates
-// ============================================================
 const rootDir = path.resolve(__dirname, '..');
 app.use('/assets', express.static(path.join(rootDir, 'assets')));
 app.use('/templates', express.static(path.join(rootDir, 'templates')));
 app.get('/', (req, res) => res.sendFile(path.join(rootDir, 'index.html')));
 app.get('/index.html', (req, res) => res.sendFile(path.join(rootDir, 'index.html')));
 
-// ============================================================
 // MIDDLEWARE DE ERRO GLOBAL
 // Captura qualquer erro não tratado nos controllers e rotas.
 // Evita que o servidor quebre e retorna uma resposta amigável.
-// ============================================================
 app.use((erro, req, res, next) => {
     console.error('❌ Erro não tratado:', erro.stack);
     res.status(500).json({
@@ -135,9 +126,7 @@ app.use((erro, req, res, next) => {
     });
 });
 
-// ============================================================
 // ROTA 404 - Para qualquer caminho não mapeado
-// ============================================================
 app.use((req, res) => {
     res.status(404).json({
         sucesso:  false,
@@ -145,12 +134,11 @@ app.use((req, res) => {
     });
 });
 
-// ============================================================
 // INICIA O SERVIDOR
-// ============================================================
 const PORTA = process.env.PORT || 3000;
 
-app.listen(PORTA, () => {
+// Só escuta quando executado diretamente, para permitir importar em testes.
+if (require.main === module) app.listen(PORTA, () => {
     console.log('');
     console.log('╔════════════════════════════════════════╗');
     console.log('║   🚀  FONTE DA VERDADE - API Online    ║');
